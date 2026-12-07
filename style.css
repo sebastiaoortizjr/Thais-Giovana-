@@ -16,7 +16,8 @@
 
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;scroll-padding-top:92px;-webkit-tap-highlight-color:transparent}
-body{font-family:"DM Sans",sans-serif;color:var(--ink);background:var(--cream);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+html,body{overflow-x:clip}
+body{font-family:"DM Sans",sans-serif;color:var(--ink);background:var(--cream);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased;overscroll-behavior-y:auto}
 body.modal-open{overflow:hidden}
 .container{width:min(1120px,calc(100% - 40px));margin:auto}
 
@@ -280,7 +281,7 @@ footer{background:#403638;color:white;padding:38px 0}
    com o conteúdo do site e deixa o card seguinte "espiando" na borda direita. */
 .carousel-viewport{
   overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;
-  padding:var(--sp-1) max(var(--gutter),calc((100% - 1120px)/2)) var(--sp-3);
+  padding:var(--sp-1) max(var(--sp-2),calc((100% - 1120px)/2)) var(--sp-3);
 }
 .carousel-viewport.is-dragging{cursor:grabbing}
 .carousel-track{display:flex;gap:var(--sp-3);will-change:transform;transform:translate3d(0,0,0)}
