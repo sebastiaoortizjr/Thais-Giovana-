@@ -77,6 +77,7 @@ const dotsBox=carousel?.querySelector('.carousel-dots');
 let dots=[];
 let carouselIndex=0;
 let dragStartX=0;
+let dragStartY=0;
 let dragCurrentX=0;
 let dragging=false;
 let dragMoved=false;
@@ -157,12 +158,15 @@ cards.forEach(card=>{
 viewport?.addEventListener('pointerdown',e=>{
   if(e.pointerType==='mouse'&&e.button!==0)return;
   if(e.target.closest('.procedure-detalhe'))return; // deixa o texto rolar sem arrastar o carrossel
-  dragging=true;dragMoved=false;dragStartX=e.clientX;dragCurrentX=e.clientX;
+  dragging=true;dragMoved=false;dragStartX=e.clientX;dragCurrentX=e.clientX;dragStartY=e.clientY;
 });
 viewport?.addEventListener('pointermove',e=>{
   if(!dragging)return;
   dragCurrentX=e.clientX;
   const delta=dragCurrentX-dragStartX;
+  // Rolagem vertical no celular: se o dedo está descendo/subindo mais do que
+  // indo para o lado, cancela o arrasto e deixa a página rolar normalmente.
+  if(!dragMoved&&Math.abs(e.clientY-dragStartY)>Math.abs(delta)&&Math.abs(e.clientY-dragStartY)>10){dragging=false;return;}
   if(!dragMoved&&Math.abs(delta)>6){
     dragMoved=true;
     viewport.classList.add('is-dragging');
