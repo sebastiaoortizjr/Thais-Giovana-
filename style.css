@@ -1,0 +1,363 @@
+:root{
+  --rose:#c86d82;
+  --rose-dark:#98495e;
+  --rose-soft:#f8e7ea;
+  --beige:#ead8c7;
+  --cream:#fffaf7;
+  --ink:#46393d;
+  --muted:#77696c;
+  --white:#fff;
+  --line:rgba(152,73,94,.13);
+  --shadow:0 22px 55px rgba(75,48,55,.12);
+  /* easing de referência: o mesmo usado nos cards de procedimentos (bolas),
+     reaproveitado aqui para deixar todas as outras animações com a mesma suavidade */
+  --ease-suave:cubic-bezier(.22,1,.36,1);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:92px;-webkit-tap-highlight-color:transparent}
+body{font-family:"DM Sans",sans-serif;color:var(--ink);background:var(--cream);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body.modal-open{overflow:hidden}
+.container{width:min(1120px,calc(100% - 40px));margin:auto}
+
+/* ===== Navegação ===== */
+.topo{position:sticky;top:0;z-index:100;background:rgba(255,250,247,.78);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.nav{height:78px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.logo{font:700 1.7rem "Playfair Display",serif;text-decoration:none;color:var(--ink);white-space:nowrap}
+.logo span{color:var(--rose)}
+
+.menu{position:relative;display:flex;gap:3px;padding:5px;background:rgba(255,255,255,.48);border:1px solid var(--line);border-radius:999px}
+.nav-link{position:relative;z-index:1;text-decoration:none;color:var(--ink);padding:9px 15px;border-radius:999px;font-size:.88rem;font-weight:600;transition:color .3s ease}
+.nav-link.ativo{color:#fff}
+.indicador{position:absolute;z-index:0;top:5px;left:5px;width:72px;height:calc(100% - 10px);border-radius:999px;background:var(--rose);box-shadow:0 8px 22px rgba(200,109,130,.24);will-change:left,width;transition:left .78s var(--ease-suave),width .78s var(--ease-suave)}
+
+.mobile{display:none;border:0;background:var(--rose-soft);color:var(--ink);width:46px;height:46px;border-radius:15px;font-size:1.25rem;cursor:pointer}
+.mobile:focus-visible,.nav-link:focus-visible,.card:focus-visible,.btn:focus-visible,.social a:focus-visible{outline:3px solid rgba(200,109,130,.35);outline-offset:3px}
+
+/* ===== Hero ===== */
+.hero{position:relative;overflow:hidden;padding:96px 0;background:linear-gradient(135deg,#f3e7dd 0%,#fae7eb 55%,#fff8f5 100%)}
+.glow{position:absolute;width:620px;height:620px;border-radius:50%;right:-220px;top:-250px;background:rgba(200,109,130,.16);filter:blur(24px)}
+.hero-grid,.sobre-grid{display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:70px}
+.eyebrow{font-size:.72rem;letter-spacing:.18em;font-weight:700;color:var(--rose-dark);margin-bottom:15px}
+h1,h2,h3{font-family:"Playfair Display",serif;line-height:1.12}
+h1{font-size:clamp(3rem,5.4vw,5rem);max-width:700px}
+h1 em{color:var(--rose-dark);font-weight:500}
+.descricao{max-width:590px;color:var(--muted);font-size:1.06rem;margin:25px 0 28px}
+.acoes{display:flex;flex-wrap:wrap;gap:12px}
+.btn{padding:14px 23px;border-radius:999px;text-decoration:none;font-weight:700;transition:transform .35s,background .35s,box-shadow .35s}
+.primario{background:var(--rose);color:#fff;box-shadow:0 10px 24px rgba(200,109,130,.2)}
+.secundario{border:1px solid rgba(152,73,94,.32);color:var(--rose-dark);background:rgba(255,255,255,.35)}
+.micro{margin-top:27px;font-size:.78rem;color:#887578}
+.micro span{color:var(--rose)}
+
+/* Foto principal do hero */
+.hero-visual{position:relative;min-height:450px;display:grid;place-items:center}
+/* A respiração contínua fica no "quadro" (.hero-photo), e o zoom de hover
+   fica só na foto (img) — a mesma técnica usada nas fotos de Sobre e dos
+   procedimentos, pra elas nunca brigarem pela mesma propriedade */
+.hero-photo{display:inline-block;animation:heroPhotoBreath 5s var(--ease-suave) infinite;will-change:transform}
+.hero-visual img{
+  width:295px;height:375px;object-fit:cover;border-radius:150px 150px 32px 32px;
+  position:relative;z-index:2;box-shadow:20px 25px 45px rgba(93,55,61,.16);
+  display:block;
+  transition:transform .5s var(--ease-suave),box-shadow .5s var(--ease-suave);
+}
+@keyframes heroPhotoBreath{
+  0%,100%{transform:scale(1)}
+  50%{transform:scale(1.05)}
+}
+
+.ring{position:absolute;width:420px;height:420px;border:1px solid rgba(152,73,94,.2);border-radius:50%}
+
+/* Flores do hero */
+.flor{position:absolute;z-index:4;color:var(--rose);font-size:2.6rem;animation:florFlutuar 5s ease-in-out infinite;will-change:transform;pointer-events:none}
+.flor.a{right:4%;top:12%;animation-delay:-1.4s}
+.flor.b{left:2%;bottom:15%;color:#b99578;animation-delay:-3.1s}
+@keyframes florFlutuar{
+  0%,100%{transform:translate3d(0,0,0) rotate(-4deg)}
+  50%{transform:translate3d(0,-24px,0) rotate(7deg)}
+}
+
+.note{position:absolute;z-index:3;bottom:18px;left:18px;background:rgba(255,250,247,.82);backdrop-filter:blur(12px);padding:17px 21px;border-radius:24px;box-shadow:0 12px 35px rgba(73,59,61,.12)}
+.note small{display:block;letter-spacing:.18em;color:var(--rose-dark);font-size:.6rem}
+.note strong{font:500 1.1rem "Playfair Display",serif}
+
+/* ===== Benefícios ===== */
+.beneficios{position:relative;background:var(--rose-dark);color:#fff;overflow:hidden}
+.beneficios::before,.beneficios::after{
+  content:"✿";position:absolute;font-size:5rem;opacity:.08;
+  animation:florAmbiente 5.2s ease-in-out infinite;will-change:transform;pointer-events:none;
+}
+.beneficios::before{left:2%;top:-15px}
+.beneficios::after{right:3%;bottom:-20px;animation-delay:-3.6s}
+@keyframes florAmbiente{
+  0%,100%{transform:translate3d(0,0,0) rotate(-4deg)}
+  50%{transform:translate3d(0,-20px,0) rotate(6deg)}
+}
+.beneficios-grid{display:grid;grid-template-columns:repeat(3,1fr);position:relative;z-index:1}
+.beneficios-grid div{padding:31px 22px;text-align:center;border-right:1px solid rgba(255,255,255,.16)}
+.beneficios-grid div:last-child{border:0}
+.beneficio-icon{font-size:1.25rem;opacity:.9}
+.beneficios-grid strong{display:block;margin:4px 0;font:600 1.18rem "Playfair Display",serif}
+.beneficios-grid span{display:block;font-size:.83rem;opacity:.75}
+
+/* ===== Seções gerais ===== */
+.section{padding:100px 0}
+.heading{text-align:center;max-width:700px;margin:0 auto 45px}
+.heading h2{font-size:clamp(2.3rem,4vw,3.5rem);margin-bottom:12px}
+.heading>p:last-child{color:var(--muted)}
+
+/* Cards de procedimentos — referência de suavidade do site. NÃO alterar. */
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:17px}
+.card{position:relative;border:1px solid var(--line);background:rgba(234,216,199,.42);text-align:left;padding:26px 22px;border-radius:25px;min-height:230px;cursor:pointer;color:var(--ink);font:inherit;overflow:hidden;transition:transform .5s var(--ease-suave),background .4s,border-color .4s,box-shadow .4s}
+.card:before{content:"";position:absolute;width:120px;height:120px;border-radius:50%;right:-50px;top:-50px;background:rgba(200,109,130,.12);transition:transform .5s}
+.card>span{position:relative;z-index:1;display:grid;place-items:center;width:49px;height:49px;border-radius:16px;background:rgba(248,231,234,.95);color:var(--rose-dark);margin-bottom:24px}
+.beauty-icon{font-size:1.28rem}
+.card strong,.card small,.card b{position:relative;z-index:1;display:block}
+.card strong{font:600 1.42rem "Playfair Display",serif}
+.card small{color:var(--muted);margin-top:5px}
+.card b{color:var(--rose-dark);font-size:.78rem;margin-top:18px;transition:transform .35s}
+
+/* Modal de detalhes do serviço */
+.detalhes{position:fixed;inset:0;z-index:200;display:none}
+.detalhes.aberto{display:block}
+.detalhes-backdrop{position:absolute;inset:0;background:rgba(54,35,40,.38);backdrop-filter:blur(8px);opacity:0;transition:opacity .35s}
+.detalhes.aberto .detalhes-backdrop{opacity:1}
+.detalhes-modal{position:absolute;left:50%;top:50%;width:min(960px,calc(100% - 30px));max-height:min(720px,calc(100vh - 40px));overflow:auto;-webkit-overflow-scrolling:touch;transform:translate(-50%,-46%) scale(.97);opacity:0;background:var(--cream);border:1px solid rgba(255,255,255,.7);border-radius:30px;box-shadow:0 30px 90px rgba(38,24,28,.24);transition:transform .42s var(--ease-suave),opacity .35s}
+.detalhes.aberto .detalhes-modal{transform:translate(-50%,-50%) scale(1);opacity:1}
+.fechar-detalhes{position:absolute;right:16px;top:15px;z-index:5;width:42px;height:42px;border:0;border-radius:50%;background:rgba(255,250,247,.82);color:var(--ink);font-size:1.7rem;cursor:pointer;box-shadow:0 8px 20px rgba(50,30,35,.08);transition:.25s}
+.detalhes-conteudo{padding:36px}
+.detail{display:none;grid-template-columns:1fr 1fr;align-items:center;gap:55px;animation:detailIn .55s var(--ease-suave)}
+.detail.ativo{display:grid}
+.detail.reverse .detail-img{order:2}
+@keyframes detailIn{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes fotoRespirar{
+  0%,100%{transform:scale(1)}
+  50%{transform:scale(1.035)}
+}
+/* A respiração contínua fica no quadro (container), e o zoom de hover fica na
+   própria foto — assim as duas animações não disputam a mesma propriedade */
+.detail-img{height:420px;border-radius:25px;overflow:hidden;position:relative;background:var(--beige);animation:fotoRespirar 10s var(--ease-suave) infinite}
+.detail-img img{width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.detail-img label{position:absolute;bottom:15px;left:15px;padding:8px 12px;border-radius:99px;background:rgba(255,250,247,.82);backdrop-filter:blur(10px);font-size:.62rem;letter-spacing:.08em;color:var(--rose-dark)}
+.detail h3{font-size:clamp(2.1rem,3.2vw,3.3rem);margin-bottom:17px}
+.muted{color:var(--muted)}
+.detail-link{display:inline-block;margin-top:22px;color:var(--rose-dark);font-weight:700;text-decoration:none}
+
+/* ===== Sobre ===== */
+.sobre{background:linear-gradient(120deg,#f5ebe1,#fff7f4)}
+.sobre-grid{grid-template-columns:.95fr 1.05fr}
+.sobre-img{height:480px;border-radius:35px;overflow:hidden;position:relative;animation:fotoRespirar 11s var(--ease-suave) infinite;animation-delay:-2s}
+.sobre-img img{width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.sobre-img label{position:absolute;bottom:18px;left:18px;background:rgba(255,250,247,.8);backdrop-filter:blur(12px);padding:8px 13px;border-radius:99px;font-size:.65rem;letter-spacing:.1em;color:var(--rose-dark)}
+.sobre h2{text-align:left;font-size:clamp(2.2rem,4vw,3.5rem);margin-bottom:22px}
+.sobre p:not(.eyebrow){margin-bottom:15px}
+
+/* ===== Contato / rodapé de onda ===== */
+.contato{background:linear-gradient(to bottom,var(--cream) 0 15%,var(--rose-soft) 15% 100%);padding-bottom:90px}
+.wave{height:180px;position:relative;overflow:hidden}
+.wave svg{position:absolute;inset:0;width:100%;height:100%}
+.wave path{fill:var(--rose-soft)}
+.wave span{
+  position:absolute;z-index:3;font-size:2.2rem;color:var(--rose);
+  text-shadow:0 2px 0 rgba(255,255,255,.7);
+  animation:florBalancar 5.4s ease-in-out infinite;
+  transform-origin:50% 80%;will-change:transform;pointer-events:none;
+}
+.wave span:nth-child(1){left:9%;top:83px}
+.wave span:nth-child(2){left:29%;top:112px;color:#b99476;animation-delay:-1.8s}
+.wave span:nth-child(3){left:49%;top:65px;font-size:3rem;animation-delay:-3.2s}
+.wave span:nth-child(4){right:10%;top:72px;color:#b99476;animation-delay:-4.7s}
+@keyframes florBalancar{
+  0%,100%{transform:translate3d(0,0,0) rotate(-4deg)}
+  50%{transform:translate3d(0,-22px,0) rotate(7deg)}
+}
+.contato-inner{text-align:center}
+.contato-inner h2{font-size:clamp(2.2rem,4vw,3.5rem);max-width:800px;margin:0 auto 14px}
+.contato-inner>p:not(.eyebrow){margin-bottom:25px}
+.social{display:flex;justify-content:center;gap:13px;flex-wrap:wrap}
+.social a{display:flex;align-items:center;gap:9px;padding:14px 23px;border-radius:999px;text-decoration:none;font-weight:700;transition:.35s}
+.whatsapp{background:#25D366!important;color:#fff!important}
+.instagram{background:linear-gradient(135deg,#f9ce34,#ee2a7b,#6228d7)!important;color:#fff!important}
+.social i{font-size:1.15rem}
+.contato-inner>small{display:block;color:#8b797c;margin-top:15px}
+
+/* ===== Rodapé ===== */
+footer{background:#403638;color:white;padding:38px 0}
+.footer{display:flex;align-items:center;justify-content:space-between}
+.footer .logo{color:white}
+.footer p{opacity:.65;margin-top:3px}
+.footer small{opacity:.55}
+
+/* Entrada suave dos blocos ao rolar a página (única vez por elemento) */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform .8s var(--ease-suave)}
+.reveal.show{opacity:1;transform:none}
+
+/* ===== Responsivo ===== */
+@media(max-width:950px){
+  .cards{grid-template-columns:repeat(2,1fr)}
+  .hero-grid,.sobre-grid{grid-template-columns:1fr;gap:50px}
+  .hero-visual{min-height:420px}
+  .sobre-img{height:380px}
+  .detail{gap:35px}
+}
+@media(max-width:760px){
+  .menu{display:none}
+  .mobile{display:block}
+  .topo.menu-aberto .menu{display:flex;position:absolute;left:14px;right:14px;top:72px;flex-direction:column;padding:12px;border-radius:20px;background:rgba(255,250,247,.96);box-shadow:0 18px 35px rgba(73,59,61,.12)}
+  .topo.menu-aberto .indicador{display:none}
+  .topo.menu-aberto .nav-link{text-align:center}
+  .topo.menu-aberto .nav-link.ativo{color:var(--rose-dark);background:var(--rose-soft)}
+  .beneficios-grid{grid-template-columns:1fr}
+  .beneficios-grid div{border-right:0;border-bottom:1px solid rgba(255,255,255,.15)}
+  .beneficios-grid div:last-child{border:0}
+  .detail,.detail.reverse{grid-template-columns:1fr;gap:28px}
+  .detail.reverse .detail-img{order:0}
+  .detalhes-modal{max-height:calc(100vh - 24px);width:calc(100% - 20px);border-radius:24px}
+  .detalhes-conteudo{padding:24px}
+  .detail-img{height:290px}
+}
+@media(max-width:560px){
+  .container{width:calc(100% - 28px)}
+  .nav{height:68px;gap:10px}
+  .logo{font-size:1.43rem}
+  .hero{padding:65px 0}
+  .hero-visual{min-height:350px}
+  .hero-visual img{width:235px;height:300px}
+  .ring{width:320px;height:320px}
+  .note{left:0}
+  .flor{font-size:1.8rem}
+  .cards{grid-template-columns:1fr}
+  .section{padding:72px 0}
+  .detail-img{height:245px}
+  .sobre-img{height:320px}
+  .wave{height:150px}
+  .wave span{font-size:1.7rem}
+  .wave span:nth-child(3){font-size:2.3rem}
+  .footer{flex-direction:column;text-align:center;gap:18px}
+}
+
+/* Observação: este site foi construído para animar sempre, de forma contínua,
+   por decisão explícita do cliente — por isso não há aqui uma regra de
+   "prefers-reduced-motion" desligando as animações. */
+
+/* Efeitos de brilho/zoom/elevação ao passar o mouse — isolados aqui e só
+   ativados em dispositivos que realmente têm mouse (hover:hover). Em telas
+   de toque esses efeitos ficariam "grudados" no elemento depois do toque,
+   então em vez disso o toque simplesmente executa a ação direto (abrir
+   modal, seguir o link, etc.), sem o efeito visual de passagem do mouse. */
+@media(hover:hover) and (pointer:fine){
+  .primario:hover{background:var(--rose-dark);transform:translateY(-3px);box-shadow:0 14px 28px rgba(200,109,130,.27)}
+  .secundario:hover{background:#fff;transform:translateY(-3px)}
+  .hero-photo:hover img{transform:scale(1.05);box-shadow:21px 26px 47px rgba(93,55,61,.17)}
+  .card:hover{transform:translateY(-9px);background:rgba(255,255,255,.8);border-color:rgba(200,109,130,.35);box-shadow:0 22px 40px rgba(73,59,61,.1)}
+  .card:hover:before{transform:scale(1.45)}
+  .card:hover b{transform:translateX(7px)}
+  .fechar-detalhes:hover{background:#fff;transform:rotate(8deg) scale(1.05)}
+  .detail-img:hover img{transform:scale(1.07)}
+  .detail-link:hover{text-decoration:underline}
+  .sobre-img:hover img{transform:scale(1.07)}
+  .social a:hover{transform:translateY(-4px) scale(1.03)}
+}
+
+/* Feedback tátil ao toque — funciona em qualquer dispositivo, inclusive os
+   sem mouse, para o botão/card reagir visualmente também no celular */
+.card:active{transform:scale(.97)}
+.btn:active{transform:scale(.96)}
+.social a:active{transform:scale(.95)}
+.fechar-detalhes:active{transform:scale(.92)}
+
+
+/* ===== Carrossel de procedimentos =====
+   Escala única de espaçamento (múltiplos de 8px) usada em todo o carrossel:
+   --sp-1: 8px | --sp-2: 16px | --sp-3: 24px | --sp-4: 32px */
+.procedimentos-carousel{
+  --sp-1:8px;--sp-2:16px;--sp-3:24px;--sp-4:32px;
+  --card-w:340px;--card-h:440px;--card-radius:28px;--gutter:20px;
+  position:relative;width:100vw;margin-left:calc(50% - 50vw);
+}
+/* O carrossel ocupa a largura toda da tela. O padding alinha o primeiro card
+   com o conteúdo do site e deixa o card seguinte "espiando" na borda direita. */
+.carousel-viewport{
+  overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;
+  padding:var(--sp-1) max(var(--gutter),calc((100% - 1120px)/2)) var(--sp-3);
+}
+.carousel-viewport.is-dragging{cursor:grabbing}
+.carousel-track{display:flex;gap:var(--sp-3);will-change:transform;transform:translate3d(0,0,0)}
+
+.procedure-card{
+  position:relative;isolation:isolate;flex:0 0 var(--card-w);height:var(--card-h);
+  border-radius:var(--card-radius);overflow:hidden;background:var(--beige);
+  box-shadow:0 18px 40px rgba(73,59,61,.14);color:#fff;
+}
+.procedure-card>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;z-index:0;transition:transform .8s var(--ease-suave);-webkit-user-drag:none}
+/* Sombra que sobe da base do card e dá destaque ao nome */
+.procedure-card::after{
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(to top,rgba(70,40,48,.9) 0%,rgba(70,40,48,.55) 30%,rgba(70,40,48,0) 62%);
+}
+
+/* Nome + valor (parte inferior) */
+.procedure-info{
+  position:absolute;z-index:2;left:var(--sp-3);right:var(--sp-3);bottom:var(--sp-3);
+  display:flex;align-items:flex-end;justify-content:space-between;gap:var(--sp-2);
+}
+.procedure-info h3{font:600 1.6rem/1.15 "Playfair Display",serif;text-shadow:0 2px 14px rgba(40,20,26,.45)}
+.preco{flex-shrink:0;padding:var(--sp-1) var(--sp-2);border-radius:999px;background:var(--rose);color:#fff;font-weight:700;font-size:.9rem;white-space:nowrap;box-shadow:0 8px 20px rgba(200,109,130,.35)}
+
+/* Botão "Saiba mais" (canto superior direito, efeito vidro) */
+.saiba-mais{
+  position:absolute;z-index:4;top:var(--sp-2);right:var(--sp-2);
+  display:inline-flex;align-items:center;gap:var(--sp-1);padding:var(--sp-1) var(--sp-2);
+  border:1px solid rgba(255,255,255,.5);border-radius:999px;
+  background:rgba(255,255,255,.2);backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%);
+  color:#fff;font:600 .8rem "DM Sans",sans-serif;cursor:pointer;
+  transition:background .35s,transform .45s var(--ease-suave);
+}
+.saiba-mais i{font-size:.7rem;transition:transform .45s var(--ease-suave)}
+.procedure-card.aberto .saiba-mais i{transform:rotate(45deg)}
+.saiba-mais:active{transform:scale(.95)}
+.saiba-mais:focus-visible,.procedure-detalhe .detail-link:focus-visible{outline:3px solid rgba(255,255,255,.6);outline-offset:3px}
+
+/* Painel com o texto do procedimento: sobe de baixo ao clicar em "Saiba mais" */
+.procedure-detalhe{
+  position:absolute;inset:0;z-index:3;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:calc(var(--sp-4) + var(--sp-4)) var(--sp-3) var(--sp-3);
+  background:rgba(70,40,48,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  visibility:hidden;transform:translateY(100%);
+  transition:transform .55s var(--ease-suave),visibility 0s .55s;
+  cursor:auto;
+}
+.procedure-card.aberto .procedure-detalhe{visibility:visible;transform:none;transition:transform .55s var(--ease-suave),visibility 0s}
+.procedure-detalhe h4{font:600 1.35rem/1.2 "Playfair Display",serif;margin-bottom:var(--sp-2)}
+.procedure-detalhe p{font-size:.9rem;line-height:1.65;color:rgba(255,255,255,.88);margin-bottom:var(--sp-2)}
+.procedure-detalhe .detail-link{
+  display:inline-block;margin-top:var(--sp-1);padding:var(--sp-1) var(--sp-3);border-radius:999px;
+  background:var(--rose);color:#fff;font-weight:700;font-size:.85rem;text-decoration:none;
+}
+
+/* Controles */
+.carousel-footer{display:flex;align-items:center;justify-content:center;gap:var(--sp-3)}
+.carousel-arrow{width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:rgba(255,250,247,.9);color:var(--rose-dark);box-shadow:0 10px 25px rgba(73,59,61,.1);cursor:pointer;transition:transform .45s var(--ease-suave),background .35s,opacity .3s}
+.carousel-arrow:disabled{opacity:.35;cursor:default}
+.carousel-dots{display:flex;gap:var(--sp-1);align-items:center}
+.dot{width:8px;height:8px;border:0;border-radius:50%;padding:0;background:rgba(152,73,94,.22);cursor:pointer;transition:background .35s,width .45s var(--ease-suave)}
+.dot.ativo{width:24px;border-radius:99px;background:var(--rose)}
+.carousel-hint{display:flex;justify-content:center;align-items:center;gap:var(--sp-1);margin-top:var(--sp-2);font-size:.75rem;color:var(--muted)}
+.carousel-hint i{color:var(--rose)}
+
+@media(hover:hover) and (pointer:fine){
+  .carousel-arrow:not(:disabled):hover{background:#fff;transform:translateY(-2px) scale(1.04)}
+  .procedure-card:hover>img{transform:scale(1.05)}
+  .saiba-mais:hover{background:rgba(255,255,255,.34)}
+  .procedure-detalhe .detail-link:hover{background:var(--rose-dark)}
+}
+@media(max-width:950px){.procedimentos-carousel{--card-w:310px;--card-h:420px}}
+@media(max-width:760px){
+  .procedimentos-carousel{--card-w:min(76vw,320px);--card-h:420px}
+  .procedure-info h3{font-size:1.45rem}
+}
+@media(max-width:560px){
+  .procedimentos-carousel{--gutter:14px}
+  .carousel-footer{gap:var(--sp-2)}
+}
