@@ -1,3 +1,28 @@
+
+// ===== Modo claro/escuro (claro é o padrão; escolha salva, não segue o sistema) =====
+const temaToggle=document.querySelector('#temaToggle');
+function aplicarTema(tema){
+  const escuro=tema==='escuro';
+  document.documentElement.setAttribute('data-tema',escuro?'escuro':'claro');
+  if(temaToggle){
+    temaToggle.setAttribute('aria-pressed',String(escuro));
+    temaToggle.setAttribute('aria-label',escuro?'Ativar modo claro':'Ativar modo escuro');
+    const icon=temaToggle.querySelector('i');
+    if(icon){icon.classList.remove('fa-moon','fa-sun');icon.classList.add(escuro?'fa-sun':'fa-moon');}
+  }
+}
+(function iniciarTema(){
+  let salvo=null;
+  try{salvo=localStorage.getItem('thais-tema');}catch(e){}
+  aplicarTema(salvo==='escuro'?'escuro':'claro');
+})();
+temaToggle?.addEventListener('click',()=>{
+  const escuro=document.documentElement.getAttribute('data-tema')==='escuro';
+  const novo=escuro?'claro':'escuro';
+  aplicarTema(novo);
+  try{localStorage.setItem('thais-tema',novo);}catch(e){}
+});
+
 const header=document.querySelector('.topo');
 const menuButton=document.querySelector('.mobile');
 const menu=document.querySelector('.menu');
