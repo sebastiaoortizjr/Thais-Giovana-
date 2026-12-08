@@ -106,6 +106,7 @@ h1 em{color:var(--rose-dark);font-weight:500}
 .section{padding:100px 0}
 .heading{text-align:center;max-width:700px;margin:0 auto 45px}
 .heading h2{font-size:clamp(2.3rem,4vw,3.5rem);margin-bottom:12px}
+.heading .subtitulo{font-family:"Playfair Display",serif;font-size:clamp(1.15rem,2.4vw,1.5rem);line-height:1.35;margin-bottom:10px}
 .heading>p:last-child{color:var(--muted)}
 
 /* Cards de procedimentos — referência de suavidade do site. NÃO alterar. */
@@ -209,6 +210,11 @@ footer{background:#403638;color:white;padding:38px 0}
   .topo.menu-aberto .indicador{display:none}
   .topo.menu-aberto .nav-link{text-align:center}
   .topo.menu-aberto .nav-link.ativo{color:var(--rose-dark);background:var(--rose-soft)}
+  /* Hero no mobile: respiro equilibrado entre o cabeçalho fixo e o conteúdo
+     (nem grudado, nem o vão enorme de antes) e título menor, para caber
+     inteiro na tela sem a primeira linha sumir embaixo do cabeçalho. */
+  .hero{padding:52px 0 64px}
+  h1{font-size:clamp(2.5rem,7.2vw,3.1rem)}
   .beneficios-grid{grid-template-columns:1fr}
   .beneficios-grid div{border-right:0;border-bottom:1px solid rgba(255,255,255,.15)}
   .beneficios-grid div:last-child{border:0}
@@ -222,7 +228,13 @@ footer{background:#403638;color:white;padding:38px 0}
   .container{width:calc(100% - 28px)}
   .nav{height:68px;gap:10px}
   .logo{font-size:1.43rem}
-  .hero{padding:65px 0}
+  .hero{padding:36px 0 54px}
+  /* Título em telas de 320–430px: menor que o global para caber inteiro
+     na tela sem a primeira linha sumir embaixo do cabeçalho fixo.
+     Respiro do topo equilibrado (36px): nem grudado no cabeçalho,
+     nem com o espaço enorme de antes. */
+  h1{font-size:clamp(2.15rem,9.8vw,2.55rem);line-height:1.16}
+  .heading h2{font-size:clamp(1.9rem,8vw,2.3rem)}
   .hero-visual{min-height:350px}
   .hero-visual img{width:235px;height:300px}
   .ring{width:320px;height:320px}
@@ -236,6 +248,10 @@ footer{background:#403638;color:white;padding:38px 0}
   .wave span{font-size:1.7rem}
   .wave span:nth-child(3){font-size:2.3rem}
   .footer{flex-direction:column;text-align:center;gap:18px}
+  /* Card estreito (243px a 320px de tela): título longo como "Design de
+     Sobrancelhas com Henna" + selo de preço não cabiam sem quebrar em 4 linhas */
+  .procedure-info h3{font-size:1.3rem}
+  .procedure-info{left:var(--sp-2);right:var(--sp-2);bottom:var(--sp-2)}
 }
 
 /* Observação: este site foi construído para animar sempre, de forma contínua,
@@ -275,13 +291,24 @@ footer{background:#403638;color:white;padding:38px 0}
 .procedimentos-carousel{
   --sp-1:8px;--sp-2:16px;--sp-3:24px;--sp-4:32px;
   --card-w:340px;--card-h:440px;--card-radius:28px;--gutter:20px;
-  position:relative;width:100vw;margin-left:calc(50% - 50vw);
+  /* Respiro das extremidades em px (igual aos prints do celular): o primeiro
+     card fica a --respiro-inicio da borda esquerda e o último termina a
+     --respiro-fim da borda direita. No desktop o respiro segue a margem do
+     conteúdo da página; no celular é fixo: 14px na esquerda, 16px na direita. */
+  --respiro-inicio:max(20px,calc((100% - 1120px)/2));
+  --respiro-fim:max(20px,calc((100% - 1120px)/2));
+  /* O carrossel é filho direto da section (fora do .container) e ocupa a
+     largura real da página com width:100% — sem 100vw, porque o 100vw inclui
+     a barra de rolagem e deslocava o carrossel para a esquerda, comendo
+     metade do respiro inicial ao carregar. */
+  position:relative;width:100%;
 }
 /* O carrossel ocupa a largura toda da tela. O padding alinha o primeiro card
-   com o conteúdo do site e deixa o card seguinte "espiando" na borda direita. */
+   com o conteúdo do site e deixa o card seguinte "espiando" na borda direita;
+   o padding da direita é o respiro fixo em px onde o último card termina. */
 .carousel-viewport{
   overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;
-  padding:var(--sp-1) max(var(--sp-2),calc((100% - 1120px)/2)) var(--sp-3);
+  padding:var(--sp-1) var(--respiro-fim) var(--sp-3) var(--respiro-inicio);
 }
 .carousel-viewport.is-dragging{cursor:grabbing}
 .carousel-track{display:flex;gap:var(--sp-3);will-change:transform;transform:translate3d(0,0,0)}
@@ -359,7 +386,9 @@ footer{background:#403638;color:white;padding:38px 0}
   .procedure-info h3{font-size:1.45rem}
 }
 @media(max-width:560px){
-  .procedimentos-carousel{--gutter:14px}
+  /* Celular: respiro das extremidades em px, igual aos prints — primeiro
+     card a 14px da borda esquerda, último card terminando a 16px da direita. */
+  .procedimentos-carousel{--gutter:14px;--respiro-inicio:14px;--respiro-fim:16px}
   .carousel-footer{gap:var(--sp-2)}
 }
 
@@ -392,3 +421,8 @@ footer{background:#403638;color:white;padding:38px 0}
 .tema-toggle{display:grid;place-items:center;border:0;background:var(--rose-soft);color:var(--ink);width:46px;height:46px;border-radius:15px;font-size:1.1rem;cursor:pointer;flex-shrink:0}
 .tema-toggle:focus-visible{outline:3px solid rgba(200,109,130,.35);outline-offset:3px}
 .nav{gap:14px}
+/* Botões do topo (tema + hambúrguer) sempre juntos no canto direito: o
+   grupo vai para a direita e o título fica à esquerda, com respiro entre
+   eles — no mobile (menu escondido) e no desktop. Sem o grupo, o
+   space-between jogava o botão de tema para o meio do cabeçalho no celular. */
+.nav-acoes{display:flex;align-items:center;gap:10px;flex-shrink:0}

@@ -106,24 +106,44 @@ let dragStartY=0;
 let dragCurrentX=0;
 let dragging=false;
 let dragMoved=false;
+let dragPointerType='mouse';
 
 function cardStep(){
   if(!cards[0])return 0;
   const gap=parseFloat(getComputedStyle(track).gap)||24;
   return cards[0].getBoundingClientRect().width+gap;
 }
-// Quanto o trilho pode andar no máximo: o último card para com a borda
-// direita alinhada ao conteúdo do site (sem sobrar espaço vazio).
+// Posição do trilho: o primeiro card fica alinhado à esquerda, com o
+// respiro padrão da página (a margem lateral do site); cada card seguinte
+// para com o centro dele no centro da tela, com os vizinhos espiando dos
+// lados e as bordas da tela respirando.
+function cardCenterX(card){
+  const pad=parseFloat(getComputedStyle(viewport).paddingLeft)||0;
+  return pad+card.offsetLeft+card.offsetWidth/2;
+}
+// Quanto o trilho pode andar no máximo.
+// No desktop: o tanto para centralizar o último card.
+// No celular (até 760px): o trilho só anda até o último card terminar a
+// --respiro-fim (16px) da borda direita, igual aos prints — em vez de
+// centralizar, ele "estaciona" no fim, com o card anterior espiando na
+// esquerda. Os cards do meio continuam parando centralizados.
 function maxTranslate(){
   if(!viewport||!cards.length)return 0;
-  const s=getComputedStyle(viewport);
-  const inner=viewport.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight);
-  const first=cards[0],last=cards[cards.length-1];
-  const total=last.offsetLeft+last.offsetWidth-first.offsetLeft;
-  return Math.max(0,total-inner);
+  const last=cards[cards.length-1];
+  const centrado=Math.max(0,cardCenterX(last)-viewport.clientWidth/2);
+  if(viewport.clientWidth>760)return centrado;
+  const respiroFim=parseFloat(getComputedStyle(viewport).paddingRight)||0;
+  const fimTrilho=cardCenterX(last)+last.offsetWidth/2;
+  const estacionado=Math.max(0,fimTrilho+respiroFim-viewport.clientWidth);
+  return Math.min(centrado,estacionado);
 }
-function maxIndex(){const step=cardStep();return step?Math.ceil(maxTranslate()/step):0;}
-function translateFor(index){return Math.min(index*cardStep(),maxTranslate());}
+// Uma bolinha por card: o índice é o próprio card.
+function maxIndex(){return cards.length-1;}
+function translateFor(index){
+  if(!cards.length||index<=0)return 0;
+  const card=cards[Math.min(index,cards.length-1)];
+  return Math.min(Math.max(0,cardCenterX(card)-viewport.clientWidth/2),maxTranslate());
+}
 
 // As bolinhas são geradas pelo JS: uma por posição possível do carrossel,
 // então acompanham sozinhas a quantidade de cards e o tamanho da tela.
@@ -177,13 +197,16 @@ cards.forEach(card=>{
 });
 
 // ----- Arrastar com mouse/dedo -----
-// O "pointer capture" só começa quando o arrasto de fato começa (passou de 6px).
-// Se capturasse já no pointerdown, o clique dos botões do card seria desviado
-// para o viewport e "Saiba mais" não funcionaria.
+// SEM "pointer capture": no celular, com touch-action:pan-y, o Chrome dispara
+// "lostpointercapture" logo no primeiro movimento depois de setPointerCapture
+// — e o nosso handler de lostpointercapture encerrava o arrasto no meio,
+// então o dedo nunca movia o carrossel. Sem a captura, os pointermoves
+// continuam chegando pelo borbulhamento enquanto o dedo está no carrossel.
 viewport?.addEventListener('pointerdown',e=>{
   if(e.pointerType==='mouse'&&e.button!==0)return;
   if(e.target.closest('.procedure-detalhe'))return; // deixa o texto rolar sem arrastar o carrossel
   dragging=true;dragMoved=false;dragStartX=e.clientX;dragCurrentX=e.clientX;dragStartY=e.clientY;
+  dragPointerType=e.pointerType||'mouse';
 });
 viewport?.addEventListener('pointermove',e=>{
   if(!dragging)return;
@@ -196,21 +219,27 @@ viewport?.addEventListener('pointermove',e=>{
     dragMoved=true;
     viewport.classList.add('is-dragging');
     track.style.transition='none';
-    viewport.setPointerCapture?.(e.pointerId);
   }
   if(dragMoved)track.style.transform=`translate3d(${-translateFor(carouselIndex)+delta}px,0,0)`;
 });
-function endDrag(){
+function endDrag(cancelled){
   if(!dragging)return;
   dragging=false;viewport.classList.remove('is-dragging');
   const delta=dragCurrentX-dragStartX;
   const threshold=Math.min(110,Math.max(55,cardStep()*.18));
   if(dragMoved&&Math.abs(delta)>=threshold) carouselIndex += delta<0?1:-1;
   renderCarousel(true);
+  // Depois de um cancelamento (o navegador tomou o gesto) nenhum clique vem
+  // em seguida — e depois de um arrasto de DEDO também não: o navegador só
+  // dispara clique para toques (tap), não para arrastos. Então limpa o
+  // dragMoved nesses casos. Sem isso, o handler de clique engolia o próximo
+  // toque nas setas/bolinhas ("setas não funcionam"). No arrasto de MOUSE o
+  // clique sempre vem depois do pointerup, então deixa o dragMoved para o
+  // handler de clique engolir só aquele clique (e não abrir "Saiba mais").
+  if(cancelled||dragPointerType!=='mouse')dragMoved=false;
 }
-viewport?.addEventListener('pointerup',endDrag);
-viewport?.addEventListener('pointercancel',endDrag);
-viewport?.addEventListener('lostpointercapture',endDrag);
+viewport?.addEventListener('pointerup',()=>endDrag(false));
+viewport?.addEventListener('pointercancel',()=>endDrag(true));
 
 // Evita que um arrasto horizontal acione links/botões acidentalmente.
 carousel?.addEventListener('click',e=>{
