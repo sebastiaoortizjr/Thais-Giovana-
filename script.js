@@ -28,6 +28,7 @@ const menuButton=document.querySelector('.mobile');
 const menu=document.querySelector('.menu');
 const links=[...document.querySelectorAll('.nav-link')];
 const indicator=document.querySelector('.indicador');
+let hoveredLink=null;
 const modal=document.querySelector('#detalhes');
 const modalBackdrop=document.querySelector('.detalhes-backdrop');
 const closeModal=document.querySelector('.fechar-detalhes');
@@ -45,8 +46,49 @@ function moveIndicator(link){
 function setActive(link){
   links.forEach(item=>item.classList.remove('ativo'));
   link.classList.add('ativo');
-  moveIndicator(link);
+  // Enquanto o mouse está sobre um item, a bolha fica nele (igual ao menu
+  // da Kelly); só volta para o item ativo quando o mouse sai do menu.
+  if(!hoveredLink)moveIndicator(link);
 }
+
+// Animação do menu igual à da Kelly: a bolha rosa acompanha o mouse.
+// Ao passar o mouse sobre um item, a bolha desliza até ele; ao sair do
+// menu, ela volta deslizando para o item da seção atual. No teclado, o
+// foco faz o mesmo papel do mouse.
+menu.addEventListener('pointerover',event=>{
+  if(event.pointerType==='touch')return;
+  const link=event.target.closest('.nav-link');
+  if(link&&menu.contains(link)){
+    hoveredLink=link;
+    menu.classList.add('hovering');
+    moveIndicator(link);
+    links.forEach(item=>item.classList.toggle('hover',item===link));
+  }
+});
+menu.addEventListener('pointerleave',event=>{
+  if(event.pointerType==='touch')return;
+  hoveredLink=null;
+  menu.classList.remove('hovering');
+  links.forEach(item=>item.classList.remove('hover'));
+  moveIndicator(document.querySelector('.nav-link.ativo'));
+});
+menu.addEventListener('focusin',event=>{
+  const link=event.target.closest('.nav-link');
+  if(link){
+    hoveredLink=link;
+    menu.classList.add('hovering');
+    moveIndicator(link);
+    links.forEach(item=>item.classList.toggle('hover',item===link));
+  }
+});
+menu.addEventListener('focusout',event=>{
+  if(!menu.contains(event.relatedTarget)){
+    hoveredLink=null;
+    menu.classList.remove('hovering');
+    links.forEach(item=>item.classList.remove('hover'));
+    moveIndicator(document.querySelector('.nav-link.ativo'));
+  }
+});
 function goToSection(selector){
   const target=document.querySelector(selector);
   if(!target)return;
@@ -164,6 +206,7 @@ function buildDots(){
 }
 function renderCarousel(animate=true){
   if(!track)return;
+  wheelOffset=0;clearTimeout(wheelSnapTimer); // um clique/seta/resize cancela um gesto de roda em andamento
   carouselIndex=Math.max(0,Math.min(carouselIndex,maxIndex()));
   buildDots();
   track.style.transition=animate?'transform .52s cubic-bezier(.22,1,.36,1)':'none';
@@ -240,6 +283,57 @@ function endDrag(cancelled){
 }
 viewport?.addEventListener('pointerup',()=>endDrag(false));
 viewport?.addEventListener('pointercancel',()=>endDrag(true));
+
+// ----- Roda do mouse / gesto de dois dedos no touchpad -----
+// O carrossel não é um contêiner de rolagem (o trilho anda por transform),
+// então o gesto de dois dedos do touchpad — que chega como evento "wheel"
+// com deltaX — não movia nada: a página só rolava na vertical. Este ouvinte
+// traduz o deltaX em movimento do trilho e encaixa no card mais próximo
+// quando o gesto termina. A roda vertical continua rolando a página.
+let wheelOffset=0; // deslocamento livre em px, somado à posição do card atual
+let wheelSnapTimer=null;
+function applyWheelOffset(){
+  if(!track)return;
+  const base=translateFor(carouselIndex);
+  const total=Math.max(0,Math.min(base+wheelOffset,maxTranslate()));
+  track.style.transition='none';
+  track.style.transform=`translate3d(${-total}px,0,0)`;
+}
+function snapAfterWheel(){
+  wheelSnapTimer=null;
+  if(!cards.length)return;
+  const total=translateFor(carouselIndex)+wheelOffset;
+  // Encaixa no card cujo centro está mais perto da posição atual do trilho.
+  let best=0;let bestDist=Infinity;
+  for(let i=0;i<cards.length;i++){
+    const d=Math.abs(translateFor(i)-total);
+    if(d<bestDist){bestDist=d;best=i;}
+  }
+  wheelOffset=0;
+  goCarousel(best);
+}
+viewport?.addEventListener('wheel',e=>{
+  if(!track||e.target.closest('.procedure-detalhe'))return; // painel aberto: deixa o texto rolar
+  if(e.ctrlKey)return; // pinça/zoom do touchpad: deixa o navegador lidar
+  const unit=e.deltaMode===1?16:(e.deltaMode===2?viewport.clientWidth:1);
+  const dx=e.deltaX*unit;
+  const dy=e.deltaY*unit;
+  if(dx===0&&dy===0)return;
+  // Gesto de dois dedos no touchpad: vale o eixo dominante, então o deslize
+  // vertical do touchpad também rola o carrossel para o lado, igual à prévia.
+  const delta=Math.abs(dx)>=Math.abs(dy)?dx:dy;
+  const base=translateFor(carouselIndex);
+  const atual=base+wheelOffset;
+  // Já no limite nessa direção: não segura o evento e a página rola normal.
+  if((delta>0&&atual>=maxTranslate())||(delta<0&&atual<=0))return;
+  e.preventDefault();
+  wheelOffset+=delta;
+  // Trava o trilho dentro dos limites para não "soltar" além do fim.
+  wheelOffset=Math.max(-base,Math.min(wheelOffset,maxTranslate()-base));
+  applyWheelOffset();
+  clearTimeout(wheelSnapTimer);
+  wheelSnapTimer=setTimeout(snapAfterWheel,120);
+},{passive:false});
 
 // Evita que um arrasto horizontal acione links/botões acidentalmente.
 carousel?.addEventListener('click',e=>{

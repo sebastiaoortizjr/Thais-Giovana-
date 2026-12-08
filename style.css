@@ -17,12 +17,12 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;scroll-padding-top:92px;-webkit-tap-highlight-color:transparent}
 html,body{overflow-x:clip}
-body{font-family:"DM Sans",sans-serif;color:var(--ink);background:var(--cream);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased;overscroll-behavior-y:auto}
+body{font-family:"DM Sans",sans-serif;color:var(--ink);background:var(--cream);line-height:1.6;overflow-x:clip;-webkit-font-smoothing:antialiased;overscroll-behavior-y:auto;padding-top:78px}
 body.modal-open{overflow:hidden}
-.container{width:min(1120px,calc(100% - 40px));margin:auto}
+.container{width:min(1360px,calc(100% - 64px));margin:auto}
 
 /* ===== Navegação ===== */
-.topo{position:sticky;top:0;z-index:100;background:rgba(255,250,247,.78);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.topo{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(255,250,247,.78);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
 .nav{height:78px;display:flex;align-items:center;justify-content:space-between;gap:24px}
 .logo{font:700 1.7rem "Playfair Display",serif;text-decoration:none;color:var(--ink);white-space:nowrap}
 .logo span{color:var(--rose)}
@@ -30,6 +30,12 @@ body.modal-open{overflow:hidden}
 .menu{position:relative;display:flex;gap:3px;padding:5px;background:rgba(255,255,255,.48);border:1px solid var(--line);border-radius:999px}
 .nav-link{position:relative;z-index:1;text-decoration:none;color:var(--ink);padding:9px 15px;border-radius:999px;font-size:.88rem;font-weight:600;transition:color .3s ease}
 .nav-link.ativo{color:#fff}
+/* Texto branco também no item sob o mouse, enquanto a bolha rosa o cobre */
+.nav-link.hover{color:#fff}
+/* Enquanto o mouse está sobre outro item, o item ativo volta à cor normal
+   (senão o texto dele ficaria branco sem a bolha por cima, invisível) */
+.menu.hovering .nav-link.ativo{color:var(--ink)}
+.menu.hovering .nav-link.hover{color:#fff}
 .indicador{position:absolute;z-index:0;top:5px;left:5px;width:72px;height:calc(100% - 10px);border-radius:999px;background:var(--rose);box-shadow:0 8px 22px rgba(200,109,130,.24);will-change:left,width;transition:left .78s var(--ease-suave),width .78s var(--ease-suave)}
 
 .mobile{display:none;border:0;background:var(--rose-soft);color:var(--ink);width:46px;height:46px;border-radius:15px;font-size:1.25rem;cursor:pointer}
@@ -227,6 +233,7 @@ footer{background:#403638;color:white;padding:38px 0}
 @media(max-width:560px){
   .container{width:calc(100% - 28px)}
   .nav{height:68px;gap:10px}
+  body{padding-top:68px}
   .logo{font-size:1.43rem}
   .hero{padding:36px 0 54px}
   /* Título em telas de 320–430px: menor que o global para caber inteiro
@@ -247,7 +254,16 @@ footer{background:#403638;color:white;padding:38px 0}
   .wave{height:150px}
   .wave span{font-size:1.7rem}
   .wave span:nth-child(3){font-size:2.3rem}
-  .footer{flex-direction:column;text-align:center;gap:18px}
+  /* Área de contato mais compacta no mobile: menos vão abaixo dos botões
+     e botões de WhatsApp/Instagram um pouco menores. */
+  .contato{padding-bottom:56px}
+  .social a{padding:12px 20px}
+  .footer{flex-direction:column;text-align:center;gap:10px}
+  /* Rodapé compacto no mobile: menos espaço em branco e textos menores,
+     no mesmo padrão do resto do site no celular. */
+  footer{padding:22px 0}
+  .footer .logo{font-size:1.25rem}
+  .footer p{font-size:.9rem;margin-top:2px}
   /* Card estreito (243px a 320px de tela): título longo como "Design de
      Sobrancelhas com Henna" + selo de preço não cabiam sem quebrar em 4 linhas */
   .procedure-info h3{font-size:1.3rem}
@@ -295,8 +311,8 @@ footer{background:#403638;color:white;padding:38px 0}
      card fica a --respiro-inicio da borda esquerda e o último termina a
      --respiro-fim da borda direita. No desktop o respiro segue a margem do
      conteúdo da página; no celular é fixo: 14px na esquerda, 16px na direita. */
-  --respiro-inicio:max(20px,calc((100% - 1120px)/2));
-  --respiro-fim:max(20px,calc((100% - 1120px)/2));
+  --respiro-inicio:max(32px,calc((100% - 1360px)/2));
+  --respiro-fim:max(32px,calc((100% - 1360px)/2));
   /* O carrossel é filho direto da section (fora do .container) e ocupa a
      largura real da página com width:100% — sem 100vw, porque o 100vw inclui
      a barra de rolagem e deslocava o carrossel para a esquerda, comendo
@@ -426,3 +442,15 @@ footer{background:#403638;color:white;padding:38px 0}
    eles — no mobile (menu escondido) e no desktop. Sem o grupo, o
    space-between jogava o botão de tema para o meio do cabeçalho no celular. */
 .nav-acoes{display:flex;align-items:center;gap:10px;flex-shrink:0}
+
+/* ===== Menu centralizado no desktop, igual ao site da Kelly ===== */
+@media (min-width: 761px) {
+  /* o menu fica exatamente no centro do cabeçalho, independente do
+     que está nos cantos — mesmo padrão da Kelly (.desktop-nav com
+     left: 50% + translateX(-50%)). O .topo é sticky (posicionado),
+     então o centro é o da largura total do cabeçalho. */
+  .menu{position:absolute;left:50%;transform:translateX(-50%)}
+  /* com o menu fora do fluxo, o flex do cabeçalho deixa o nome à
+     esquerda e o grupo de botões (tema) no canto direito */
+  .nav-acoes{margin-left:auto}
+}
